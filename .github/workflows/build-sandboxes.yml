@@ -56,7 +56,17 @@ jobs:
               BASE_SHA="${{ github.event.before }}"
             fi
 
-            CHANGED=$(git diff --name-only "$BASE_SHA" "${{ github.sha }}" -- sandboxes/)
+            # Handle zero SHA on branch creation (initial push)
+            if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              CHANGED=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD -- sandboxes/ 2>/dev/null || echo "")
+            else
+              # Handle zero SHA on branch creation (initial push)
+            if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              CHANGED=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD -- sandboxes/ 2>/dev/null || echo "")
+            else
+              CHANGED=$(git diff --name-only "$BASE_SHA" "${{ github.sha }}" -- sandboxes/)
+            fi
+            fi
 
             # Check if base changed
             if echo "$CHANGED" | grep -q '^sandboxes/base/'; then
